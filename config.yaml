@@ -1,0 +1,49 @@
+# ============================================================
+# Sentiment Analysis Pipeline — Configuration
+# ============================================================
+# Override any setting via CLI flags (e.g. --batch_size 64)
+# ============================================================
+
+# --- File Paths ---
+paths:
+  raw_data: "data/raw/reviews.csv"
+  processed_data: "data/processed/processed_reviews.csv"
+  output: "data/output/results.csv"
+  report: "data/output/dashboard.html"
+  evaluation: "data/output/evaluation_report.txt"
+  model_dir: "models/sentiment_roberta"
+
+# --- Preprocessing ---
+preprocessing:
+  spacy_model: "en_core_web_sm"
+  batch_size: 256           # spaCy nlp.pipe batch size
+  language_filter: true     # Skip non-English rows
+  min_word_count: 2         # Drop reviews shorter than N words
+
+# --- Inference ---
+inference:
+  model: "models/sentiment_roberta"
+  batch_size: 32
+  max_length: 128
+  min_confidence: 0.0       # Below this → labeled "Uncertain" (0.0 = disabled)
+  mixed_sentiment_gap: 0.10 # Flag if top-2 classes within this gap
+  output_format: "csv"      # "csv" or "json"
+
+# --- Training ---
+training:
+  base_model: "roberta-base"
+  num_labels: 3
+  epochs: 3
+  batch_size: 16
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  test_split: 0.2
+  warmup_ratio: 0.1         # Warmup as fraction of total steps
+  metric: "f1"
+  seed: 42
+
+# --- Report ---
+report:
+  generate: true
+  title: "Sentiment Analysis Report"
+  top_n_reviews: 5          # Top N most confident reviews per sentiment
